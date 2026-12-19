@@ -184,3 +184,150 @@ button {
 button:hover {
     background-color: #1d4ed8;
 }
+
+
+
+/* This is still to be added in index */
+
+
+/* Ride cards */
+
+#rides-container {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(260px, 1fr)
+    );
+
+    gap: 20px;
+}
+
+.ride-card {
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+
+    padding: 22px;
+
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.ride-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.ride-card h3 {
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.ride-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 7px 0;
+}
+
+.ride-card .fare {
+    color: #2563eb;
+    font-weight: 700;
+    margin-top: 14px;
+}
+
+
+/***************************************************/
+
+
+/* Publish form css */
+
+.publish-section {
+    background-color: white;
+    padding: 35px;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+}
+
+.publish-section > p {
+    color: #64748b;
+    margin-bottom: 24px;
+}
+
+#ride-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 20px;
+}
+
+#ride-form label {
+    font-size: 14px;
+    font-weight: 600;
+    align-self: end;
+}
+
+#ride-form input {
+    grid-column: span 1;
+}
+
+#ride-form button {
+    grid-column: span 2;
+    margin-top: 12px;
+}
+
+
+/* Footer */
+
+footer {
+    text-align: center;
+    padding: 30px 20px;
+
+    background-color: #0f172a;
+    color: #cbd5e1;
+
+    font-size: 13px;
+    margin-top: 70px;
+}
+
+/* For small screen devices */
+
+@media (max-width: 600px) {
+
+    .navbar {
+        padding: 15px 18px;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+
+    .nav-links a {
+        font-size: 12px;
+    }
+
+    .hero {
+        margin: 20px 15px;
+        padding: 60px 20px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    #search-form {
+        flex-direction: column;
+    }
+
+    .publish-section {
+        padding: 24px 18px;
+    }
+
+    #ride-form {
+        grid-template-columns: 1fr;
+    }
+
+    #ride-form input,
+    #ride-form button {
+        grid-column: span 1;
+    }
+}
