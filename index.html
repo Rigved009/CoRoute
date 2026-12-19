@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoRoute | Campus Ride Sharing</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header>
+        <nav class="navbar">
+            <a href="#" class="logo">CoRoute</a>
+
+            <div class="nav-links">
+                <a href="#find-ride">Find a Ride</a>
+                <a href="#publish-ride">Publish a Ride</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Your journey, shared.</h1>
+
+            <p>
+                Connect with fellow students travelling
+                towards the same destination.
+            </p>
+
+            <a href="#find-ride" class="primary-btn">
+                Find your ride
+            </a>
+        </section>
+
+        <!-- Search Section -->
+        <section id="find-ride" class="search-section">
+
+            <h2>Find a Ride</h2>
+
+            <form id="search-form">
+
+                <input
+                    type="text"
+                    id="search-destination"
+                    placeholder="Where do you want to go?"
+                >
+
+                <button type="submit">
+                    Search
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Available Rides -->
+        <section class="rides-section">
+
+            <h2>Available Rides</h2>
+
+            <div id="rides-container">
+
+                <!-- Ride cards will be added using JavaScript -->
+
+            </div>
+
+        </section>
+
+        <!-- Publish Ride Section -->
+        <section id="publish-ride" class="publish-section">
+
+            <h2>Publish Your Ride</h2>
+
+            <p>Share your journey with other students.</p>
+
+            <form id="ride-form">
+
+                <label for="destination">Destination</label>
+                <input
+                    type="text"
+                    id="destination"
+                    placeholder="e.g. Dhanbad Railway Station"
+                    required
+                >
+
+                <label for="pickup">Pickup Point</label>
+                <input
+                    type="text"
+                    id="pickup"
+                    placeholder="e.g. IIT ISM Main Gate"
+                    required
+                >
+
+                <label for="date">Departure Date</label>
+                <input type="date" id="date" required>
+
+                <label for="time">Departure Time</label>
+                <input type="time" id="time" required>
+
+                <label for="seats">Available Seats</label>
+                <input
+                    type="number"
+                    id="seats"
+                    min="1"
+                    max="7"
+                    placeholder="Number of seats"
+                    required
+                >
+
+                <label for="fare">Total Estimated Fare (₹)</label>
+                <input
+                    type="number"
+                    id="fare"
+                    min="0"
+                    placeholder="e.g. 400"
+                    required
+                >
+
+                <button type="submit">
+                    Publish Ride
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 CoRoute. Built for campus communities.</p>
+    </footer>
+
+</body>
+</html>
