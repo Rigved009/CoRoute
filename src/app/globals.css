@@ -1,0 +1,303 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+
+:root {
+  --background: #f7f9fc;
+  --foreground: #17243a;
+  --primary: #315efb;
+  --muted: #718096;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: 'DM Sans', sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+  border: none;
+}
+
+.navbar {
+  height: 76px;
+  padding: 0 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: white;
+  border-bottom: 1px solid #e9edf4;
+}
+
+.logo {
+  font-family: 'Manrope', sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.logo span {
+  color: var(--primary);
+}
+
+.nav-links {
+  display: flex;
+  gap: 35px;
+  font-size: 14px;
+  color: #536176;
+}
+
+.nav-links a:hover {
+  color: var(--primary);
+}
+
+.profile-button,
+.secondary-button {
+  background: white;
+  border: 1px solid #dce3ef;
+  padding: 11px 18px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.hero {
+  padding: 85px 8% 75px;
+  background: linear-gradient(120deg, #edf3ff, #f7f9fc);
+}
+
+.eyebrow {
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+
+.hero h1 {
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(42px, 6vw, 68px);
+  line-height: 1.12;
+  margin: 20px 0;
+  letter-spacing: -2px;
+}
+
+.hero h1 span {
+  color: var(--primary);
+}
+
+.hero-description {
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 480px;
+}
+
+.search-panel {
+  margin-top: 38px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #e7ebf3;
+  border-radius: 14px;
+  display: flex;
+  align-items: end;
+  gap: 18px;
+  max-width: 900px;
+  box-shadow: 0 12px 35px #243b6310;
+}
+
+.search-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.search-field label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.search-field input {
+  border: none;
+  outline: none;
+  font: inherit;
+  min-width: 0;
+  color: var(--foreground);
+  background: white;
+}
+
+.primary-button {
+  background: var(--primary);
+  color: white;
+  padding: 14px 22px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.primary-button:hover {
+  background: #244bd7;
+}
+
+.rides-section {
+  padding: 65px 8%;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.section-heading h2,
+.publish-section h2 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 30px;
+  margin: 8px 0;
+}
+
+.section-heading > a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.ride-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.ride-card {
+  padding: 25px;
+  background: white;
+  border: 1px solid #e7ebf3;
+  border-radius: 13px;
+}
+
+.ride-top,
+.ride-bottom,
+.ride-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ride-status {
+  color: #168653;
+  background: #e9f8f0;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ride-seats,
+.pickup,
+.ride-details,
+.ride-bottom small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ride-card h3 {
+  margin: 23px 0 8px;
+  font-family: 'Manrope', sans-serif;
+}
+
+.ride-details {
+  margin: 23px 0;
+}
+
+.ride-bottom {
+  padding-top: 18px;
+  border-top: 1px solid #edf0f5;
+}
+
+.ride-bottom div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ride-bottom strong {
+  font-size: 22px;
+}
+
+.publish-section {
+  margin: 20px 8% 70px;
+  padding: 35px;
+  border-radius: 15px;
+  background: #eaf0ff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+footer {
+  padding: 30px 8%;
+  background: white;
+  border-top: 1px solid #e9edf4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .navbar {
+    padding: 0 5%;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .hero,
+  .rides-section {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  .search-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-field {
+    padding: 10px 0;
+  }
+
+  .ride-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .publish-section {
+    margin-left: 5%;
+    margin-right: 5%;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  footer {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

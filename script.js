@@ -10,6 +10,10 @@ const dateInput = document.getElementById("date");
 const timeInput = document.getElementById("time");
 const seatsInput = document.getElementById("seats");
 const fareInput = document.getElementById("fare");
+const searchForm = document.getElementById("search-form");
+const searchDestination = document.getElementById("search-destination");
+
+
 
 // Retrieve previously saved rides
 
@@ -35,7 +39,7 @@ function saveRides() {
     );
 }
 
-function renderRides() {
+function renderRides(ridesToDisplay = rides) {
 
     // Clear existing cards
     ridesContainer.replaceChildren();
