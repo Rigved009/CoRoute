@@ -301,3 +301,101 @@ footer {
     gap: 10px;
   }
 }
+
+
+/* Publish Ride Page */
+
+.publish-page {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 70px 24px 100px;
+}
+
+.publish-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.publish-header h1 {
+  font-size: 42px;
+  margin: 14px 0;
+}
+
+.publish-header p {
+  color: #777;
+}
+
+.publish-form {
+  background: white;
+  border: 1px solid #e8e8e8;
+  border-radius: 18px;
+  padding: 36px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+}
+
+.form-section {
+  margin-bottom: 32px;
+}
+
+.form-section h2 {
+  font-size: 20px;
+  margin-bottom: 22px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font: inherit;
+}
+
+.publish-submit {
+  width: 100%;
+  padding: 16px;
+  background: #171717;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.publish-submit:hover {
+  background: #333;
+}
+
+@media (max-width: 600px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .publish-form {
+    padding: 22px;
+  }
+
+  .publish-header h1 {
+    font-size: 32px;
+  }
+}
