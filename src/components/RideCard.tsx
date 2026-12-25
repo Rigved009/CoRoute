@@ -12,22 +12,23 @@ export default function RideCard({ ride }: { ride: Ride }) {
   return (
     <div className="ride-card">
       <div className="ride-card-top">
-        <span className="availability-badge">Available</span>
-        <span>{ride.seats} seats left</span>
+        <span className="availability-badge">Available : </span>
+        <span><strong>{ride.seats}</strong> seats offered</span>
       </div>
 
-      <h3>{ride.destination}</h3>
+      <h3><strong>To:</strong>{ride.destination}</h3>
 
-      <p>Pickup: {ride.pickup}</p>
+      <p><strong>Pickup:</strong> {ride.pickup}</p>
 
       <div className="ride-card-details">
-        <span>{ride.date}</span>
-        <span>{ride.time}</span>
+        <span><strong>Date:</strong>{ride.date}</span><br />
+        <span><strong>Time Window: </strong>{ride.time}</span>
       </div>
 
       <div className="ride-card-bottom">
-        <strong>₹{ride.fare}</strong>
-        <button>View details</button>
+        <strong>Total fare: <i>₹{ride.fare}</i></strong>
+        < br />
+        <button type="button">View details</button>
       </div>
     </div>
   );

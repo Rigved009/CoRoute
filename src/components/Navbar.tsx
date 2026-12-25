@@ -5,7 +5,7 @@ export default function Navbar() {
   return (
     <nav className="navbar">
       <Link href="/" className="logo">
-        CoRoute<span>.</span>
+        CoRoute <span>&#128663;</span>
       </Link>
 
       <div className="nav-links">

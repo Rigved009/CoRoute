@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "../../../db";
 import { rides } from "../../../db/schema";
 import { getDevHostId } from "../../../db/dev-host";
+import { ilike, and, desc, eq } from "drizzle-orm";
 
 const rideSchema = z
   .object({
@@ -67,6 +68,69 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       { error: "Unable to publish ride. Please try again." },
+      { status: 500 }
+    );
+  }
+}
+
+
+
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+
+    const destination = searchParams.get("destination")?.trim();
+    const date = searchParams.get("date");
+
+    const conditions = [
+      eq(rides.status, "active"),
+    ];
+
+    if (destination) {
+      conditions.push(
+        ilike(rides.destinationText, `%${destination}%`)
+      );
+    }
+
+    if (date) {
+      conditions.push(
+        eq(rides.departureDate, date)
+      );
+    }
+
+    const activeRides = await db
+      .select({
+        id: rides.id,
+        hostId: rides.hostId,
+
+        pickupLat: rides.pickupLat,
+        pickupLng: rides.pickupLng,
+        pickupLabel: rides.pickupLabel,
+
+        destinationText: rides.destinationText,
+
+        departureDate: rides.departureDate,
+        earliestTime: rides.earliestTime,
+        latestTime: rides.latestTime,
+
+        totalSeats: rides.totalSeats,
+        totalFare: rides.totalFare,
+
+        status: rides.status,
+        createdAt: rides.createdAt,
+      })
+      .from(rides)
+      .where(and(...conditions))
+      .orderBy(desc(rides.createdAt));
+
+    return NextResponse.json({
+      rides: activeRides,
+    });
+  } catch (error) {
+    console.error("Ride retrieval error:", error);
+
+    return NextResponse.json(
+      { error: "Unable to retrieve rides." },
       { status: 500 }
     );
   }

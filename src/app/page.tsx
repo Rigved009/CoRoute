@@ -1,25 +1,8 @@
+
 import Navbar from "../components/Navbar";
-import RideCard from "../components/RideCard";
+import RideList from "../components/RideList";
 import HeroSearch from "../components/HeroSearch";
 import Footer from "../components/Footer";
-const rides = [
-  {
-    destination: "Dhanbad Railway Station",
-    pickup: "IIT ISM Main Gate",
-    date: "22 Dec 2026",
-    time: "10:30 AM",
-    seats: 3,
-    fare: 120,
-  },
-  {
-    destination: "City Centre, Dhanbad",
-    pickup: "IIT ISM Main Gate",
-    date: "22 Dec 2026",
-    time: "12:00 PM",
-    seats: 2,
-    fare: 80,
-  },
-];
 
 export default function Home() {
   return (
@@ -28,31 +11,31 @@ export default function Home() {
 
       <HeroSearch />
 
-      <section className="rides-section">
+      <section className="rides-section" id="all-rides">
         <div className="section-heading">
           <div>
             <p className="eyebrow">EXPLORE JOURNEYS</p>
             <h2>Available rides</h2>
           </div>
+
           <a href="#all-rides">View all →</a>
         </div>
 
-        <div className="ride-grid">
-          {rides.map((ride, index) => (
-            <RideCard key={index} ride={ride} />
-          ))}
-        </div>
+        <RideList />
       </section>
 
       <section className="publish-section" id="publish">
         <div>
           <p className="eyebrow">HAVE AN EMPTY SEAT?</p>
           <h2>Going somewhere?</h2>
-          <p>Publish your journey and find students travelling with you.</p>
+          <p>
+            Publish your journey and find students travelling with you.
+          </p>
         </div>
-        <button className="primary-button">
+
+        <a href="/publish" className="primary-button">
           Publish a Ride →
-        </button>
+        </a>
       </section>
 
       <Footer />
