@@ -1,27 +1,55 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
+import PickupMap from "./PickupMap";
 
 export default function HeroSearch() {
   const [destination, setDestination] = useState("");
   const [date, setDate] = useState("");
+  const [earliestTime, setEarliestTime] = useState("");
+  const [latestTime, setLatestTime] = useState("");
+
+  const [showPickupMap, setShowPickupMap] = useState(false);
+
+  const [pickup, setPickup] = useState({
+    latitude: 0,
+    longitude: 0,
+    label: "",
+  });
+
+  const [error, setError] = useState("");
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError("");
 
-    const trimmedDestination = destination.trim();
+    if (!pickup.label) {
+      setError("Please select your pickup location.");
+      setShowPickupMap(true);
+      return;
+    }
 
-    if (!trimmedDestination) {
+    if ((earliestTime && !latestTime) || (!earliestTime && latestTime)) {
+      setError("Please enter both departure times.");
+      return;
+    }
+
+    if (earliestTime && latestTime && earliestTime > latestTime) {
+      setError("Latest departure must be after earliest departure.");
       return;
     }
 
     const params = new URLSearchParams({
-      destination: trimmedDestination,
+      destination: destination.trim(),
+      date,
+      pickupLat: String(pickup.latitude),
+      pickupLng: String(pickup.longitude),
+      pickupLabel: pickup.label,
     });
 
-    if (date) {
-      params.set("date", date);
+    if (earliestTime && latestTime) {
+      params.set("earliestTime", earliestTime);
+      params.set("latestTime", latestTime);
     }
 
     window.location.href = `/?${params.toString()}#all-rides`;
@@ -35,8 +63,8 @@ export default function HeroSearch() {
         <h1>Your journey. Better together.</h1>
 
         <p>
-          Share your journey with fellow students.
-          Find affordable rides and travel together.
+          Share your journey with fellow students. Find affordable rides and
+          travel together.
         </p>
 
         <form className="search-panel" onSubmit={handleSearch}>
@@ -53,18 +81,113 @@ export default function HeroSearch() {
           </div>
 
           <div className="search-field">
-            <label htmlFor="date">When are you travelling?</label>
+            <label htmlFor="search-date">When are you travelling?</label>
             <input
-              id="date"
+              id="search-date"
               type="date"
               value={date}
               onChange={(event) => setDate(event.target.value)}
+              min={new Date().toLocaleDateString("en-CA")}
+              required
             />
           </div>
+
+          <div className="search-field">
+            <label>Departure window (optional)</label>
+            <div className="flex gap-2">
+              <input
+                aria-label="Earliest preferred departure"
+                type="time"
+                value={earliestTime}
+                onChange={(event) => setEarliestTime(event.target.value)}
+              />
+              <input
+                aria-label="Latest preferred departure"
+                type="time"
+                value={latestTime}
+                onChange={(event) => setLatestTime(event.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="search-field">
+            <label>Where should your ride pick you up?</label>
+
+            <button
+              type="button"
+              onClick={() => setShowPickupMap(true)}
+              className="pickup-select"
+              title={pickup.label || "Select pickup location on map"}
+            >
+              {pickup.label || "Select pickup location on map"}
+            </button>
+          </div>
+
+          {error && (
+            <p className="text-sm text-red-600 md:col-span-2">{error}</p>
+          )}
 
           <button type="submit">Find Rides</button>
         </form>
       </div>
+
+      {showPickupMap && (
+        <div
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowPickupMap(false);
+            }
+          }}
+        >
+          <div className="pickup-modal relative max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-semibold text-gray-900">
+                  Choose pickup location
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  Search for a place or select a point on the map.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowPickupMap(false)}
+                className="rounded-full px-3 py-2 text-xl text-gray-500 hover:bg-gray-100"
+                aria-label="Close map"
+              >
+                ×
+              </button>
+            </div>
+
+            <PickupMap
+              onLocationSelect={(latitude, longitude, label) => {
+                setPickup({
+                  latitude,
+                  longitude,
+                  label: label || "Selected map location",
+                });
+              }}
+            />
+
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-gray-600">
+                {pickup.label || "No location selected yet"}
+              </p>
+
+              <button
+                type="button"
+                disabled={!pickup.label}
+                onClick={() => setShowPickupMap(false)}
+                className="rounded-lg bg-black px-6 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Confirm location
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -399,3 +399,150 @@ footer {
     font-size: 32px;
   }
 }
+
+
+/* Search panel layout */
+.search-panel {
+  flex-wrap: wrap;
+}
+
+.search-panel .search-field {
+  min-width: 180px;
+}
+
+/* Pickup location button */
+.search-panel .search-field button {
+  min-height: 46px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Pickup map modal */
+.pickup-modal {
+  width: 100%;
+  max-width: 900px;
+}
+
+/* Keep pickup location compact */
+.search-panel .pickup-select {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid #e7ebf3;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* Keep all search fields aligned */
+.search-panel {
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.search-panel .search-field {
+  min-width: 180px;
+}
+
+
+
+/* =================================
+   COROUTE MOBILE RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 768px) {
+
+  /* Hero section */
+  .hero {
+    padding: 55px 5% 45px;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 9vw, 48px);
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+    margin: 16px 0;
+  }
+
+  .hero-description {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* Search form becomes vertical */
+  .search-panel {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 28px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .search-panel .search-field {
+    width: 100%;
+    min-width: 0;
+    flex: none;
+  }
+
+  /* Inputs */
+  .search-panel input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    min-height: 46px;
+  }
+
+  /* Departure time inputs */
+  .search-panel .search-field .flex {
+    width: 100%;
+  }
+
+  .search-panel .search-field .flex input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Pickup button */
+  .search-panel .pickup-select {
+    width: 100%;
+  }
+
+  /* Search button */
+  .search-panel > button[type="submit"] {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  /* Map modal */
+  .pickup-modal {
+    width: 100%;
+    max-height: 92dvh;
+    padding: 16px;
+  }
+}
+
+/* Extra-small phones */
+@media (max-width: 380px) {
+  .hero {
+    padding-left: 4%;
+    padding-right: 4%;
+  }
+
+  .search-panel {
+    padding: 15px;
+  }
+
+  .hero h1 {
+    font-size: 35px;
+  }
+}
