@@ -546,3 +546,84 @@ footer {
     font-size: 35px;
   }
 }
+
+
+.match-details {
+  margin-top: 18px;
+  padding: 14px;
+  background: #f5f8ff;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.match-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.match-score-bar {
+  width: 100%;
+  height: 7px;
+  background: #dce5f5;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.match-score-fill {
+  height: 100%;
+  background: #4778d5;
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+.match-details p {
+  margin: 5px 0;
+}
+
+
+.time-picker-group {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.time-picker {
+  flex: 1;
+  min-width: 0;
+}
+
+.time-picker-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.time-picker-select {
+  width: 100%;
+  height: 46px;
+  padding: 0 10px;
+  border: 1px solid #e7ebf3;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  font-size: 14px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .time-picker-group {
+    gap: 12px;
+  }
+
+  .time-picker-select {
+    height: 48px;
+  }
+}

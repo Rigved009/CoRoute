@@ -1,7 +1,55 @@
+
 "use client";
 
 import { useState, type FormEvent } from "react";
 import PickupMap from "./PickupMap";
+
+
+type TimePickerProps = {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+};
+
+function TimePicker({ label, value, onChange }: TimePickerProps) {
+  const options = Array.from({ length: 96 }, (_, i) => {
+    const hours = Math.floor(i / 4);
+    const minutes = (i % 4) * 15;
+
+    const value =
+      `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+
+    const displayHour = hours % 12 || 12;
+    const period = hours >= 12 ? "PM" : "AM";
+
+    const label =
+      `${String(displayHour).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
+
+    return { value, label };
+  });
+
+  return (
+    <div className="time-picker">
+      <label className="time-picker-label">{label}</label>
+
+      <select
+        className="time-picker-select"
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="">Select time</option>
+
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 
 export default function HeroSearch() {
   const [destination, setDestination] = useState("");
@@ -94,18 +142,18 @@ export default function HeroSearch() {
 
           <div className="search-field">
             <label>Departure window (optional)</label>
-            <div className="flex gap-2">
-              <input
-                aria-label="Earliest preferred departure"
-                type="time"
+
+            <div className="time-picker-group">
+              <TimePicker
+                label="Earliest"
                 value={earliestTime}
-                onChange={(event) => setEarliestTime(event.target.value)}
+                onChange={setEarliestTime}
               />
-              <input
-                aria-label="Latest preferred departure"
-                type="time"
+
+              <TimePicker
+                label="Latest"
                 value={latestTime}
-                onChange={(event) => setLatestTime(event.target.value)}
+                onChange={setLatestTime}
               />
             </div>
           </div>

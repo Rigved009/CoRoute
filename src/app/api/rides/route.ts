@@ -5,7 +5,7 @@ import { z } from "zod";
 import { db } from "../../../db";
 import { rides } from "../../../db/schema";
 import { getDevHostId } from "../../../db/dev-host";
-import { ilike, and, desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 const rideSchema = z
   .object({
@@ -85,12 +85,6 @@ export async function GET(request: Request) {
     const conditions = [
       eq(rides.status, "active"),
     ];
-
-    if (destination) {
-      conditions.push(
-        ilike(rides.destinationText, `%${destination}%`)
-      );
-    }
 
     if (date) {
       conditions.push(

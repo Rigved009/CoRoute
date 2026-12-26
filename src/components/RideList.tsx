@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from "react";
 import RideCard from "./RideCard";
+import { calculateMatchScore, type SearchPreferences } from "../lib/matching";
 
 type ApiRide = {
   id: string;
   pickupLabel: string;
   destinationText: string;
   departureDate: string;
+  pickupLat: number;
+  pickupLng: number;
   earliestTime: string;
   latestTime: string;
   totalSeats: number;
@@ -21,6 +24,13 @@ type DisplayRide = {
   time: string;
   seats: number;
   fare: number;
+  match?: {
+    score: number;
+    destinationScore: number;
+    pickupScore: number;
+    timeScore: number;
+    distanceKm: number;
+  };
 };
 
 function formatDate(value: string) {
@@ -59,16 +69,41 @@ export default function RideList() {
 
         const destination = searchParams.get("destination");
         const date = searchParams.get("date");
+        const pickupLat = searchParams.get("pickupLat");
+        const pickupLng = searchParams.get("pickupLng");
+        const earliestTime = searchParams.get("earliestTime");
+        const latestTime = searchParams.get("latestTime");
+        const parsedLat = pickupLat ? Number(pickupLat) : NaN;
+        const parsedLng = pickupLng ? Number(pickupLng) : NaN;
 
+        const preferences: SearchPreferences | null =
+          destination?.trim() &&
+          Number.isFinite(parsedLat) &&
+          Number.isFinite(parsedLng) &&
+          parsedLat >= -90 &&
+          parsedLat <= 90 &&
+          parsedLng >= -180 &&
+          parsedLng <= 180
+            ? {
+                destination: destination.trim(),
+                pickupLat: parsedLat,
+                pickupLng: parsedLng,
+                ...(earliestTime && latestTime
+                  ? { earliestTime, latestTime }
+                  : {}),
+              }
+            : null;
+
+        const pickupLabel = searchParams.get("pickupLabel");
         const apiParams = new URLSearchParams();
 
-        if (destination) {
-          apiParams.set("destination", destination);
-        }
-
-        if (date) {
-          apiParams.set("date", date);
-        }
+        if (destination) apiParams.set("destination", destination);
+        if (date) apiParams.set("date", date);
+        if (pickupLat) apiParams.set("pickupLat", pickupLat);
+        if (pickupLng) apiParams.set("pickupLng", pickupLng);
+        if (pickupLabel) apiParams.set("pickupLabel", pickupLabel);
+        if (earliestTime) apiParams.set("earliestTime", earliestTime);
+        if (latestTime) apiParams.set("latestTime", latestTime);
 
         const query = apiParams.toString();
 
@@ -82,7 +117,18 @@ export default function RideList() {
           throw new Error(data.error || "Unable to load rides.");
         }
 
-        setRides(data.rides);
+        const fetchedRides: ApiRide[] = data.rides;
+
+        if (preferences) {
+          fetchedRides.sort((a, b) => {
+            const scoreA = calculateMatchScore(a, preferences).score;
+            const scoreB = calculateMatchScore(b, preferences).score;
+
+            return scoreB - scoreA;
+          });
+        }
+
+        setRides(fetchedRides);
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") {
           return;
@@ -116,6 +162,40 @@ export default function RideList() {
   return (
     <div className="ride-grid">
       {rides.map((ride) => {
+        const matchPreferences = (() => {
+          const params = new URLSearchParams(window.location.search);
+
+          const destination = params.get("destination");
+          const lat = Number(params.get("pickupLat"));
+          const lng = Number(params.get("pickupLng"));
+
+          if (
+            !destination?.trim() ||
+            !Number.isFinite(lat) ||
+            !Number.isFinite(lng) ||
+            lat < -90 ||
+            lat > 90 ||
+            lng < -180 ||
+            lng > 180
+          ) {
+            return null;
+          }
+
+          const earliestTime = params.get("earliestTime");
+          const latestTime = params.get("latestTime");
+
+          return {
+            destination: destination.trim(),
+            pickupLat: lat,
+            pickupLng: lng,
+            ...(earliestTime && latestTime ? { earliestTime, latestTime } : {}),
+          };
+        })();
+
+        const match = matchPreferences
+          ? calculateMatchScore(ride, matchPreferences)
+          : undefined;
+
         const displayRide: DisplayRide = {
           destination: ride.destinationText,
           pickup: ride.pickupLabel,
@@ -123,6 +203,7 @@ export default function RideList() {
           time: `${formatTime(ride.earliestTime)} – ${formatTime(ride.latestTime)}`,
           seats: ride.totalSeats,
           fare: ride.totalFare,
+          match,
         };
 
         return <RideCard key={ride.id} ride={displayRide} />;
