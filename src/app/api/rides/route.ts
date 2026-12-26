@@ -13,7 +13,9 @@ const rideSchema = z
     pickupLng: z.number().min(-180).max(180),
     pickupLabel: z.string().trim().min(3).max(300),
 
-    destinationText: z.string().trim().min(2).max(150),
+    destinationText: z.string().trim().min(2).max(300),
+    destinationLat: z.number().min(-90).max(90),
+    destinationLng: z.number().min(-180).max(180),
 
     departureDate: z.string().date(),
     earliestTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
@@ -79,7 +81,6 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
 
-    const destination = searchParams.get("destination")?.trim();
     const date = searchParams.get("date");
 
     const conditions = [
@@ -102,6 +103,8 @@ export async function GET(request: Request) {
         pickupLabel: rides.pickupLabel,
 
         destinationText: rides.destinationText,
+        destinationLat: rides.destinationLat,
+        destinationLng: rides.destinationLng,
 
         departureDate: rides.departureDate,
         earliestTime: rides.earliestTime,

@@ -13,6 +13,12 @@ export default function PublishPage() {
     label: "",
   });
 
+  const [destination, setDestination] = useState({
+    latitude: 0,
+    longitude: 0,
+    label: "",
+  });
+
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -22,6 +28,18 @@ export default function PublishPage() {
     label?: string,
   ) {
     setPickup({
+      latitude,
+      longitude,
+      label: label || "Selected map location",
+    });
+  }
+
+  function handleDestinationSelect(
+    latitude: number,
+    longitude: number,
+    label?: string,
+  ) {
+    setDestination({
       latitude,
       longitude,
       label: label || "Selected map location",
@@ -38,6 +56,11 @@ export default function PublishPage() {
       return;
     }
 
+    if (!destination.label) {
+      setMessage("Please select a destination on the map.");
+      return;
+    }
+
     const formData = new FormData(formElement);
 
     const rideData = {
@@ -45,7 +68,9 @@ export default function PublishPage() {
       pickupLng: pickup.longitude,
       pickupLabel: pickup.label,
 
-      destinationText: formData.get("destination"),
+      destinationText: destination.label,
+      destinationLat: destination.latitude,
+      destinationLng: destination.longitude,
 
       departureDate: formData.get("date"),
       earliestTime: formData.get("earliestTime"),
@@ -81,6 +106,13 @@ export default function PublishPage() {
         longitude: 0,
         label: "",
       });
+
+      setDestination({
+        latitude: 0,
+        longitude: 0,
+        label: "",
+      });
+      
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Something went wrong.",
@@ -128,14 +160,27 @@ export default function PublishPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="destination">Destination</label>
-              <input
-                id="destination"
-                name="destination"
-                type="text"
-                placeholder="e.g. Kolkata Airport"
-                required
-              />
+              <label>Destination</label>
+
+              <p className="mb-3 text-sm text-gray-500">
+                Search for your destination or select a point directly on the
+                map.
+              </p>
+
+              <PickupMap onLocationSelect={handleDestinationSelect} />
+
+              {destination.label && (
+                <div className="mt-3 rounded-lg bg-gray-100 p-3 text-sm">
+                  <p className="font-semibold">Selected destination</p>
+
+                  <p className="mt-1 break-words">{destination.label}</p>
+
+                  <p className="mt-2 text-gray-500">
+                    {destination.latitude.toFixed(6)},{" "}
+                    {destination.longitude.toFixed(6)}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 

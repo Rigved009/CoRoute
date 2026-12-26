@@ -71,6 +71,9 @@ export const rides = pgTable("rides", {
 
     destinationText: text("destination_text").notNull(),
 
+    destinationLat: doublePrecision("destination_lat"),
+    destinationLng: doublePrecision("destination_lng"),
+    
     departureDate: date("departure_date").notNull(),
     earliestTime: time("earliest_time").notNull(),
     latestTime: time("latest_time").notNull(),
