@@ -1,37 +1,12 @@
 
 import { NextResponse } from "next/server";
-import { z } from "zod";
 
 import { db } from "../../../db";
 import { rides } from "../../../db/schema";
 import { and, desc, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { auth } from "../../../lib/auth";
-
-const rideSchema = z
-  .object({
-    pickupLat: z.number().min(-90).max(90),
-    pickupLng: z.number().min(-180).max(180),
-    pickupLabel: z.string().trim().min(3).max(300),
-
-    destinationText: z.string().trim().min(2).max(300),
-    destinationLat: z.number().min(-90).max(90),
-    destinationLng: z.number().min(-180).max(180),
-
-    departureDate: z.string().date(),
-    earliestTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
-    latestTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
-
-    totalSeats: z.number().int().min(1).max(7),
-    totalFare: z.number().int().min(1).max(100000),
-  })
-  .refine(
-    (data) => data.earliestTime <= data.latestTime,
-    {
-      message: "Latest departure must be after earliest departure.",
-      path: ["latestTime"],
-    }
-  );
+import { rideSchema } from "../../../lib/validations/ride";
 
 
 export async function POST(request: Request) {
@@ -95,23 +70,40 @@ export async function POST(request: Request) {
 
 
 
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
 
     const date = searchParams.get("date");
+    const mine = searchParams.get("mine") === "true";
 
-    const conditions = [
-      eq(rides.status, "active"),
-    ];
+    const conditions = [];
 
-    if (date) {
-      conditions.push(
-        eq(rides.departureDate, date)
-      );
+    // Personal ride history requires authentication
+    if (mine) {
+      const session = await auth.api.getSession({
+        headers: await headers(),
+      });
+
+      if (!session) {
+        return NextResponse.json(
+          { error: "You must be logged in to view your rides." },
+          { status: 401 }
+        );
+      }
+
+      conditions.push(eq(rides.hostId, session.user.id));
+    } else {
+      // Public ride search only shows active rides
+      conditions.push(eq(rides.status, "active"));
     }
 
-    const activeRides = await db
+    if (date) {
+      conditions.push(eq(rides.departureDate, date));
+    }
+
+    const result = await db
       .select({
         id: rides.id,
         hostId: rides.hostId,
@@ -139,7 +131,7 @@ export async function GET(request: Request) {
       .orderBy(desc(rides.createdAt));
 
     return NextResponse.json({
-      rides: activeRides,
+      rides: result,
     });
   } catch (error) {
     console.error("Ride retrieval error:", error);
@@ -150,3 +142,4 @@ export async function GET(request: Request) {
     );
   }
 }
+

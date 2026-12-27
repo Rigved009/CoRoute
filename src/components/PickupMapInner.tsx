@@ -28,6 +28,11 @@ type PickupMapProps = {
     label?: string,
   ) => void;
   locationType?: "pickup" | "destination";
+  initialLocation?: {
+    latitude: number;
+    longitude: number;
+    label: string;
+  };
 };
 
 const pickupIcon = L.divIcon({
@@ -66,16 +71,19 @@ function MapClickHandler({
   return null;
 }
 
-export default function PickupMapInner({ 
+export default function PickupMapInner({
   onLocationSelect,
   locationType = "pickup",
- }: PickupMapProps) {
-  const [position, setPosition] = useState<Position>({
-    latitude: 23.7957,
-    longitude: 86.4304,
-  });
+  initialLocation,
+}: PickupMapProps) {
+  const [position, setPosition] = useState<Position>(() => ({
+    latitude: initialLocation?.latitude ?? 23.7957,
+    longitude: initialLocation?.longitude ?? 86.4304,
+  }));
 
-  const [label, setLabel] = useState("IIT (ISM), Dhanbad");
+  const [label, setLabel] = useState(
+    initialLocation?.label ?? "IIT (ISM), Dhanbad",
+  );
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -225,7 +233,7 @@ export default function PickupMapInner({
       {/* Interactive map */}
       <div className="overflow-hidden rounded-xl border border-gray-300">
         <MapContainer
-          center={[23.7957, 86.4304]}
+          center={[position.latitude, position.longitude]}
           zoom={13}
           scrollWheelZoom={true}
           className="h-[420px] w-full"
@@ -260,9 +268,7 @@ export default function PickupMapInner({
 
       {/* Selected location information */}
       <div className="rounded-lg bg-gray-100 p-4 text-sm text-gray-800">
-        <p className="font-semibold">
-          Selected {locationType} location
-        </p>
+        <p className="font-semibold">Selected {locationType} location</p>
 
         <p className="mt-1 break-words">{label}</p>
 
