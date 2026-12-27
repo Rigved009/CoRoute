@@ -2,7 +2,11 @@
 export type MatchingRide = {
   pickupLat: number;
   pickupLng: number;
+
   destinationText: string;
+  destinationLat: number | null;
+  destinationLng: number | null;
+
   earliestTime: string;
   latestTime: string;
 };
@@ -11,6 +15,8 @@ export type SearchPreferences = {
   pickupLat: number;
   pickupLng: number;
   destination: string;
+  destinationLat: number;
+  destinationLng: number;
   earliestTime?: string;
   latestTime?: string;
 };
@@ -55,32 +61,58 @@ function haversineDistance(
 
 function calculateDestinationScore(
   requested: string,
-  offered: string
+  offered: string,
+  requestedLat: number,
+  requestedLng: number,
+  offeredLat: number | null,
+  offeredLng: number | null
 ): number {
-  const normalize = (value: string) =>
-    value
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, " ")
-      .split(/\s+/)
-      .filter((word) => word.length > 1);
+  // If coordinates are unavailable, fall back to text similarity.
+  if (offeredLat === null || offeredLng === null) {
+    const normalize = (value: string) =>
+      value
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .filter((word) => word.length > 1);
 
-  const requestedWords = new Set(normalize(requested));
-  const offeredWords = new Set(normalize(offered));
+    const requestedWords = new Set(normalize(requested));
+    const offeredWords = new Set(normalize(offered));
 
-  if (requestedWords.size === 0 || offeredWords.size === 0) {
-    return 0;
+    if (requestedWords.size === 0 || offeredWords.size === 0) {
+      return 0;
+    }
+
+    const commonWords = [...requestedWords].filter((word) =>
+      offeredWords.has(word)
+    );
+
+    const unionSize = new Set([
+      ...requestedWords,
+      ...offeredWords,
+    ]).size;
+
+    return (commonWords.length / unionSize) * 100;
   }
 
-  const commonWords = [...requestedWords].filter((word) =>
-    offeredWords.has(word)
+  const distanceKm = haversineDistance(
+    requestedLat,
+    requestedLng,
+    offeredLat,
+    offeredLng
   );
 
-  const unionSize = new Set([
-    ...requestedWords,
-    ...offeredWords,
-  ]).size;
+  // Exact or almost exact destination.
+  if (distanceKm <= 1) return 100;
 
-  return (commonWords.length / unionSize) * 100;
+  // Nearby destinations receive progressively lower scores.
+  if (distanceKm <= 5) return 90 - (distanceKm - 1) * 5;
+
+  if (distanceKm <= 15) return 70 - (distanceKm - 5) * 4;
+
+  if (distanceKm <= 30) return 30 - (distanceKm - 15) * 2;
+
+  return 0;
 }
 
 function calculatePickupScore(distanceKm: number): number {
@@ -133,9 +165,13 @@ export function calculateMatchScore(
   );
 
   const destinationScore = calculateDestinationScore(
-    preferences.destination,
-    ride.destinationText
-  );
+  preferences.destination,
+  ride.destinationText,
+  preferences.destinationLat,
+  preferences.destinationLng,
+  ride.destinationLat,
+  ride.destinationLng
+);
 
   const pickupScore = calculatePickupScore(distanceKm);
 

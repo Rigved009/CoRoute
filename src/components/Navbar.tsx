@@ -1,7 +1,17 @@
 
+"use client";
+
 import Link from "next/link";
+import { authClient } from "../lib/auth-client";
 
 export default function Navbar() {
+  const { data: session, isPending } = authClient.useSession();
+
+  async function handleLogout() {
+    await authClient.signOut();
+    window.location.href = "/";
+  }
+
   return (
     <nav className="navbar">
       <Link href="/" className="logo">
@@ -11,12 +21,36 @@ export default function Navbar() {
       <div className="nav-links">
         <Link href="/">Find a Ride</Link>
         <Link href="/publish">Publish a Ride</Link>
-        <Link href="/my-rides">My Rides</Link>
+
+        {session && <Link href="/my-rides">My Rides</Link>}
       </div>
 
-      <button className="account-button">
-        My Account
-      </button>
+      <div className="account-section">
+        {isPending ? (
+          <span>Loading...</span>
+        ) : session ? (
+          <>
+            <span className="account-name">
+              {session.user.name} 
+            </span>
+
+            <button
+              className="account-button"
+              onClick={handleLogout}
+            >
+              Log out
+            </button>
+          </>
+        ) : (
+          <>
+            <Link href="/login">Log in</Link>
+
+            <Link href="/register" className="account-button">
+              Sign up
+            </Link>
+          </>
+        )}
+      </div>
     </nav>
   );
 }

@@ -27,6 +27,7 @@ type PickupMapProps = {
     longitude: number,
     label?: string,
   ) => void;
+  locationType?: "pickup" | "destination";
 };
 
 const pickupIcon = L.divIcon({
@@ -65,7 +66,10 @@ function MapClickHandler({
   return null;
 }
 
-export default function PickupMapInner({ onLocationSelect }: PickupMapProps) {
+export default function PickupMapInner({ 
+  onLocationSelect,
+  locationType = "pickup",
+ }: PickupMapProps) {
   const [position, setPosition] = useState<Position>({
     latitude: 23.7957,
     longitude: 86.4304,
@@ -256,7 +260,9 @@ export default function PickupMapInner({ onLocationSelect }: PickupMapProps) {
 
       {/* Selected location information */}
       <div className="rounded-lg bg-gray-100 p-4 text-sm text-gray-800">
-        <p className="font-semibold">Selected pickup location</p>
+        <p className="font-semibold">
+          Selected {locationType} location
+        </p>
 
         <p className="mt-1 break-words">{label}</p>
 
@@ -267,7 +273,7 @@ export default function PickupMapInner({ onLocationSelect }: PickupMapProps) {
 
         <p className="mt-3 text-xs text-gray-500">
           Search for a place, click anywhere on the map, or drag the marker to
-          adjust your pickup point.
+          adjust your {locationType} point.
         </p>
       </div>
     </div>

@@ -112,7 +112,7 @@ export default function PublishPage() {
         longitude: 0,
         label: "",
       });
-      
+
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Something went wrong.",
@@ -167,7 +167,7 @@ export default function PublishPage() {
                 map.
               </p>
 
-              <PickupMap onLocationSelect={handleDestinationSelect} />
+              <PickupMap locationType="destination" onLocationSelect={handleDestinationSelect} />
 
               {destination.label && (
                 <div className="mt-3 rounded-lg bg-gray-100 p-3 text-sm">

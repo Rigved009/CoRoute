@@ -1,9 +1,7 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
 import PickupMap from "./PickupMap";
-
 
 type TimePickerProps = {
   label: string;
@@ -16,14 +14,12 @@ function TimePicker({ label, value, onChange }: TimePickerProps) {
     const hours = Math.floor(i / 4);
     const minutes = (i % 4) * 15;
 
-    const value =
-      `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+    const value = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 
     const displayHour = hours % 12 || 12;
     const period = hours >= 12 ? "PM" : "AM";
 
-    const label =
-      `${String(displayHour).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
+    const label = `${String(displayHour).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
 
     return { value, label };
   });
@@ -50,14 +46,18 @@ function TimePicker({ label, value, onChange }: TimePickerProps) {
   );
 }
 
-
 export default function HeroSearch() {
-  const [destination, setDestination] = useState("");
+  const [destination, setDestination] = useState({
+    latitude: 0,
+    longitude: 0,
+    label: "",
+  });
   const [date, setDate] = useState("");
   const [earliestTime, setEarliestTime] = useState("");
   const [latestTime, setLatestTime] = useState("");
 
   const [showPickupMap, setShowPickupMap] = useState(false);
+  const [showDestinationMap, setShowDestinationMap] = useState(false);
 
   const [pickup, setPickup] = useState({
     latitude: 0,
@@ -70,6 +70,12 @@ export default function HeroSearch() {
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+
+    if (!destination.label) {
+      setError("Please select your destination.");
+      setShowDestinationMap(true);
+      return;
+    }
 
     if (!pickup.label) {
       setError("Please select your pickup location.");
@@ -88,7 +94,9 @@ export default function HeroSearch() {
     }
 
     const params = new URLSearchParams({
-      destination: destination.trim(),
+      destination: destination.label,
+      destinationLat: String(destination.latitude),
+      destinationLng: String(destination.longitude),
       date,
       pickupLat: String(pickup.latitude),
       pickupLng: String(pickup.longitude),
@@ -117,15 +125,16 @@ export default function HeroSearch() {
 
         <form className="search-panel" onSubmit={handleSearch}>
           <div className="search-field">
-            <label htmlFor="destination">Where are you going?</label>
-            <input
-              id="destination"
-              type="text"
-              placeholder="Enter destination"
-              value={destination}
-              onChange={(event) => setDestination(event.target.value)}
-              required
-            />
+            <label>Where are you going?</label>
+
+            <button
+              type="button"
+              onClick={() => setShowDestinationMap(true)}
+              className="pickup-select"
+              title={destination.label || "Select destination on map"}
+            >
+              {destination.label || "Select destination on map"}
+            </button>
           </div>
 
           <div className="search-field">
@@ -231,6 +240,65 @@ export default function HeroSearch() {
                 className="rounded-lg bg-black px-6 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Confirm location
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDestinationMap && (
+        <div
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowDestinationMap(false);
+            }
+          }}
+        >
+          <div className="pickup-modal relative max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-semibold text-gray-900">
+                  Choose destination
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  Search for a place or select a point on the map.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowDestinationMap(false)}
+                className="rounded-full px-3 py-2 text-xl text-gray-500 hover:bg-gray-100"
+                aria-label="Close map"
+              >
+                ×
+              </button>
+            </div>
+
+            <PickupMap
+              locationType="destination"
+              onLocationSelect={(latitude, longitude, label) => {
+                setDestination({
+                  latitude,
+                  longitude,
+                  label: label || "Selected map location",
+                });
+              }}
+            />
+
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-gray-600">
+                {destination.label || "No destination selected yet"}
+              </p>
+
+              <button
+                type="button"
+                disabled={!destination.label}
+                onClick={() => setShowDestinationMap(false)}
+                className="rounded-lg bg-black px-6 py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Confirm destination
               </button>
             </div>
           </div>

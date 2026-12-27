@@ -9,6 +9,8 @@ type ApiRide = {
   pickupLabel: string;
   destinationText: string;
   departureDate: string;
+  destinationLat: number | null;
+  destinationLng: number | null;
   pickupLat: number;
   pickupLng: number;
   earliestTime: string;
@@ -68,6 +70,8 @@ export default function RideList() {
         const searchParams = new URLSearchParams(window.location.search);
 
         const destination = searchParams.get("destination");
+        const destinationLat = Number(searchParams.get("destinationLat"));
+        const destinationLng = Number(searchParams.get("destinationLng"));
         const date = searchParams.get("date");
         const pickupLat = searchParams.get("pickupLat");
         const pickupLng = searchParams.get("pickupLng");
@@ -78,6 +82,12 @@ export default function RideList() {
 
         const preferences: SearchPreferences | null =
           destination?.trim() &&
+          Number.isFinite(destinationLat) &&
+          Number.isFinite(destinationLng) &&
+          destinationLat >= -90 &&
+          destinationLat <= 90 &&
+          destinationLng >= -180 &&
+          destinationLng <= 180 &&
           Number.isFinite(parsedLat) &&
           Number.isFinite(parsedLng) &&
           parsedLat >= -90 &&
@@ -88,6 +98,8 @@ export default function RideList() {
                 destination: destination.trim(),
                 pickupLat: parsedLat,
                 pickupLng: parsedLng,
+                destinationLat,
+                destinationLng,
                 ...(earliestTime && latestTime
                   ? { earliestTime, latestTime }
                   : {}),
@@ -166,10 +178,18 @@ export default function RideList() {
           const params = new URLSearchParams(window.location.search);
 
           const destination = params.get("destination");
+          const destinationLat = Number(params.get("destinationLat"));
+          const destinationLng = Number(params.get("destinationLng"));
           const lat = Number(params.get("pickupLat"));
           const lng = Number(params.get("pickupLng"));
 
           if (
+            !Number.isFinite(destinationLat) ||
+            !Number.isFinite(destinationLng) ||
+            destinationLat < -90 ||
+            destinationLat > 90 ||
+            destinationLng < -180 ||
+            destinationLng > 180 ||
             !destination?.trim() ||
             !Number.isFinite(lat) ||
             !Number.isFinite(lng) ||
@@ -188,6 +208,8 @@ export default function RideList() {
             destination: destination.trim(),
             pickupLat: lat,
             pickupLng: lng,
+            destinationLat,
+            destinationLng,
             ...(earliestTime && latestTime ? { earliestTime, latestTime } : {}),
           };
         })();

@@ -9,6 +9,7 @@ type PickupMapProps = {
     longitude: number,
     label?: string
   ) => void;
+  locationType?: "pickup" | "destination";
 };
 
 const PickupMapInner = dynamic(
