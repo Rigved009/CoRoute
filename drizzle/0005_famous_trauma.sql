@@ -1,0 +1,1 @@
+ALTER TABLE "ride_requests" ADD COLUMN "seats_requested" integer DEFAULT 1 NOT NULL;

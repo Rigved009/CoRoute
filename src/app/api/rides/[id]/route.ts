@@ -2,9 +2,8 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
-
 import { db } from "../../../../db";
-import { rides } from "../../../../db/schema";
+import { rides, rideRequests } from "../../../../db/schema";
 import { auth } from "../../../../lib/auth";
 import { rideSchema } from "../../../../lib/validations/ride";
 
@@ -150,4 +149,3 @@ export async function PUT(
         );
     }
 }
-

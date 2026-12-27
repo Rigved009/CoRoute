@@ -205,6 +205,7 @@ export const rides = pgTable("rides", {
 });
 
 // Student requests to join rides
+// Student requests to join rides
 export const rideRequests = pgTable("ride_requests", {
   id: uuid("id").defaultRandom().primaryKey(),
 
@@ -215,6 +216,10 @@ export const rideRequests = pgTable("ride_requests", {
   studentId: uuid("student_id")
     .notNull()
     .references(() => users.id),
+
+  seatsRequested: integer("seats_requested")
+    .default(1)
+    .notNull(),
 
   status: requestStatusEnum("status")
     .default("pending")

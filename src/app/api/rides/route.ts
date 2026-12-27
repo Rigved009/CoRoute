@@ -2,8 +2,8 @@
 import { NextResponse } from "next/server";
 
 import { db } from "../../../db";
-import { rides } from "../../../db/schema";
-import { and, desc, eq } from "drizzle-orm";
+import { rides, rideRequests } from "../../../db/schema";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { auth } from "../../../lib/auth";
 import { rideSchema } from "../../../lib/validations/ride";
@@ -130,8 +130,44 @@ export async function GET(request: Request) {
       .where(and(...conditions))
       .orderBy(desc(rides.createdAt));
 
+    const occupiedRows = result.length
+      ? await db
+        .select({
+          rideId: rideRequests.rideId,
+          occupiedSeats: sql<number>`
+          COALESCE(SUM(${rideRequests.seatsRequested}), 0)::int
+        `,
+        })
+        .from(rideRequests)
+        .where(
+          and(
+            inArray(
+              rideRequests.rideId,
+              result.map((ride) => ride.id)
+            ),
+            eq(rideRequests.status, "approved")
+          )
+        )
+        .groupBy(rideRequests.rideId)
+      : [];
+
+    const occupiedByRide = new Map(
+      occupiedRows.map((row) => [
+        row.rideId,
+        Number(row.occupiedSeats),
+      ])
+    );
+
+    const ridesWithAvailability = result.map((ride) => ({
+      ...ride,
+      availableSeats: Math.max(
+        0,
+        ride.totalSeats - (occupiedByRide.get(ride.id) ?? 0)
+      ),
+    }));
+
     return NextResponse.json({
-      rides: result,
+      rides: ridesWithAvailability,
     });
   } catch (error) {
     console.error("Ride retrieval error:", error);

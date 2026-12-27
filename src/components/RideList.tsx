@@ -16,6 +16,7 @@ type ApiRide = {
   earliestTime: string;
   latestTime: string;
   totalSeats: number;
+  availableSeats: number,
   totalFare: number;
 };
 
@@ -25,6 +26,7 @@ type DisplayRide = {
   date: string;
   time: string;
   seats: number;
+  availableSeats: number,
   fare: number;
   match?: {
     score: number;
@@ -224,6 +226,7 @@ export default function RideList() {
           date: formatDate(ride.departureDate),
           time: `${formatTime(ride.earliestTime)} – ${formatTime(ride.latestTime)}`,
           seats: ride.totalSeats,
+          availableSeats: ride.availableSeats,
           fare: ride.totalFare,
           match,
         };
