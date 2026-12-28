@@ -21,6 +21,7 @@ type ApiRide = {
 };
 
 type DisplayRide = {
+  id: string;
   destination: string;
   pickup: string;
   date: string;
@@ -221,6 +222,7 @@ export default function RideList() {
           : undefined;
 
         const displayRide: DisplayRide = {
+          id: ride.id,
           destination: ride.destinationText,
           pickup: ride.pickupLabel,
           date: formatDate(ride.departureDate),

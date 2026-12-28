@@ -1,3 +1,4 @@
+import { useState } from "react";
 
 type MatchDetails = {
   score: number;
@@ -8,30 +9,85 @@ type MatchDetails = {
 };
 
 type Ride = {
+  id: string;
   destination: string;
   pickup: string;
   date: string;
   time: string;
   seats: number;
+  availableSeats: number;
   fare: number;
   match?: MatchDetails;
 };
 
 export default function RideCard({ ride }: { ride: Ride }) {
+  const [showBooking, setShowBooking] = useState(false);
+  const [seatsRequested, setSeatsRequested] = useState(1);
+  const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingMessage, setBookingMessage] = useState("");
+
+  async function handleBooking() {
+    setBookingLoading(true);
+    setBookingMessage("");
+
+    try {
+      const response = await fetch(`/api/rides/${ride.id}/requests`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          seatsRequested,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to submit booking request.");
+      }
+
+      setBookingMessage("Request submitted successfully!");
+      setShowBooking(false);
+    } catch (error) {
+      setBookingMessage(
+        error instanceof Error ? error.message : "Something went wrong.",
+      );
+    } finally {
+      setBookingLoading(false);
+    }
+  }
+
   return (
     <div className="ride-card">
       <div className="ride-card-top">
-        <span className="availability-badge">Available :</span>
-        <span><strong>{ride.seats}</strong> seats offered</span>
+        <span className="availability-badge">
+          {ride.availableSeats > 0 ? "Available: " : "Full"}
+        </span>
+
+        <span className="text-black-500">
+          <strong> {ride.availableSeats}</strong> seats available
+          <span className="text-gray-500"> of {ride.seats} offered</span>
+        </span>
       </div>
 
-      <h3><strong>To: </strong>{ride.destination}</h3>
+      <h3>
+        <strong>To: </strong>
+        {ride.destination}
+      </h3>
 
-      <p><strong>Pickup:</strong> {ride.pickup}</p>
+      <p>
+        <strong>Pickup:</strong> {ride.pickup}
+      </p>
 
       <div className="ride-card-details">
-        <span><strong>Date:</strong> {ride.date}</span><br />
-        <span><strong>Time Window:</strong> {ride.time}</span>
+        <span>
+          <strong>Date:</strong> {ride.date}
+        </span>
+        <br />
+        <span>
+          <strong>Time Window:</strong> {ride.time}
+        </span>
       </div>
 
       {ride.match && (
@@ -56,9 +112,52 @@ export default function RideCard({ ride }: { ride: Ride }) {
       )}
 
       <div className="ride-card-bottom">
-        <strong>Total fare: <i>₹{ride.fare}</i></strong>
-        <button type="button">View details</button>
+        <strong>
+          Total fare: <i>₹{ride.fare}</i>
+        </strong>
+        <button
+          type="button"
+          disabled={ride.availableSeats === 0}
+          onClick={() => {
+            setShowBooking(!showBooking);
+            setBookingMessage("");
+          }}
+        >
+          {ride.availableSeats === 0 ? "Fully booked" : "Request seats"}
+        </button>
       </div>
+      {showBooking && (
+        <div className="booking-section">
+          <h4>Request a seat</h4>
+
+          <label htmlFor={`seats-${ride.id}`}>Number of seats</label>
+
+          <select
+            id={`seats-${ride.id}`}
+            value={seatsRequested}
+            onChange={(event) => setSeatsRequested(Number(event.target.value))}
+          >
+            {Array.from(
+              { length: ride.availableSeats },
+              (_, index) => index + 1,
+            ).map((count) => (
+              <option key={count} value={count}>
+                {count} {count === 1 ? "seat" : "seats"}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            disabled={bookingLoading}
+            onClick={handleBooking}
+          >
+            {bookingLoading ? "Submitting..." : "Confirm request"}
+          </button>
+        </div>
+      )}
+
+      {bookingMessage && (<p role="status">{bookingMessage}</p>)}
     </div>
   );
 }

@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -22,7 +21,12 @@ export default function Navbar() {
         <Link href="/">Find a Ride</Link>
         <Link href="/publish">Publish a Ride</Link>
 
-        {session && <Link href="/my-rides">My Rides</Link>}
+        {session && (
+          <>
+            <Link href="/my-rides">My Rides</Link>
+            <Link href="/my-bookings">My Bookings</Link>
+          </>
+        )}
       </div>
 
       <div className="account-section">
@@ -30,14 +34,9 @@ export default function Navbar() {
           <span>Loading...</span>
         ) : session ? (
           <>
-            <span className="account-name">
-              {session.user.name} 
-            </span>
+            <span className="account-name">{session.user.name}</span>
 
-            <button
-              className="account-button"
-              onClick={handleLogout}
-            >
+            <button className="account-button" onClick={handleLogout}>
               Log out
             </button>
           </>

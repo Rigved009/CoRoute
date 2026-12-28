@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import PickupMap from "../../components/PickupMap";
+import Navbar from "@/src/components/Navbar";
 
 type Ride = {
   id: string;
@@ -25,6 +26,15 @@ type Ride = {
   status: "active" | "cancelled" | "completed";
 };
 
+type BookingRequest = {
+  id: string;
+  studentId: string;
+  studentName: string;
+  seatsRequested: number;
+  status: "pending" | "approved" | "declined" | "cancelled";
+  createdAt: string;
+};
+
 export default function MyRidesPage() {
   const [rides, setRides] = useState<Ride[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,6 +54,33 @@ export default function MyRidesPage() {
     longitude: 0,
     label: "",
   });
+
+  const [requestsByRide, setRequestsByRide] = useState<
+    Record<string, BookingRequest[]>
+  >({});
+
+  const [availabilityByRide, setAvailabilityByRide] = useState<
+    Record<
+      string,
+      {
+        totalSeats: number;
+        occupiedSeats: number;
+        availableSeats: number;
+      }
+    >
+  >({});
+
+  const [loadingRequestsFor, setLoadingRequestsFor] = useState<string | null>(
+    null,
+  );
+
+  const [expandedRequests, setExpandedRequests] = useState<
+    Record<string, boolean>
+  >({});
+
+  const [requestMessages, setRequestMessages] = useState<
+    Record<string, string>
+  >({});
 
   useEffect(() => {
     async function fetchMyRides() {
@@ -217,7 +254,95 @@ export default function MyRidesPage() {
     }
   }
 
+  async function handleLoadRequests(rideId: string) {
+    setLoadingRequestsFor(rideId);
+
+    setRequestMessages((current) => ({
+      ...current,
+      [rideId]: "",
+    }));
+
+    try {
+      const response = await fetch(`/api/rides/${rideId}/requests`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to load booking requests.");
+      }
+
+      setRequestsByRide((current) => ({
+        ...current,
+        [rideId]: data.requests,
+      }));
+
+      setAvailabilityByRide((current) => ({
+        ...current,
+        [rideId]: {
+          totalSeats: data.totalSeats,
+          occupiedSeats: data.occupiedSeats,
+          availableSeats: data.availableSeats,
+        },
+      }));
+    } catch (error) {
+      setRequestMessages((current) => ({
+        ...current,
+        [rideId]:
+          error instanceof Error ? error.message : "Something went wrong.",
+      }));
+    } finally {
+      setLoadingRequestsFor(null);
+    }
+  }
+
+  async function handleUpdateRequest(
+    rideId: string,
+    requestId: string,
+    status: "approved" | "declined",
+  ) {
+    setRequestMessages((current) => ({
+      ...current,
+      [rideId]: "",
+    }));
+
+    try {
+      const response = await fetch(
+        `/api/rides/${rideId}/requests/${requestId}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ status }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to update booking request.");
+      }
+
+      await handleLoadRequests(rideId);
+
+      setRequestMessages((current) => ({
+        ...current,
+        [rideId]:
+          status === "approved"
+            ? "Booking request approved."
+            : "Booking request declined.",
+      }));
+    } catch (error) {
+      setRequestMessages((current) => ({
+        ...current,
+        [rideId]:
+          error instanceof Error ? error.message : "Something went wrong.",
+      }));
+    }
+  }
+
   return (
+    <>
+    <Navbar />
     <main className="mx-auto min-h-screen max-w-6xl px-5 py-12">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -331,6 +456,38 @@ export default function MyRidesPage() {
                 </p>
               </div>
               {ride.status === "active" && (
+                <div className="border-t border-gray-100 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (expandedRequests[ride.id]) {
+                        setExpandedRequests((current) => ({
+                          ...current,
+                          [ride.id]: false,
+                        }));
+                      } else {
+                        setExpandedRequests((current) => ({
+                          ...current,
+                          [ride.id]: true,
+                        }));
+
+                        if (!requestsByRide[ride.id]) {
+                          handleLoadRequests(ride.id);
+                        }
+                      }
+                    }}
+                    disabled={loadingRequestsFor === ride.id}
+                    className="w-full rounded-lg border border-indigo-200 px-4 py-2.5 font-medium text-indigo-600 transition hover:bg-indigo-50 disabled:opacity-50"
+                  >
+                    {loadingRequestsFor === ride.id
+                      ? "Loading requests..."
+                      : expandedRequests[ride.id]
+                        ? "Hide Booking Requests"
+                        : "View Booking Requests"}
+                  </button>
+                </div>
+              )}
+              {ride.status === "active" && (
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   <button
                     type="button"
@@ -350,6 +507,103 @@ export default function MyRidesPage() {
                       ? "Cancelling..."
                       : "Cancel Ride"}
                   </button>
+                </div>
+              )}
+              {expandedRequests[ride.id] && requestsByRide[ride.id] && (
+                <div className="mt-5 space-y-4 rounded-xl border border-indigo-100 bg-indigo-50/40 p-5">
+                  <h3 className="font-semibold text-gray-900">
+                    Booking Requests
+                  </h3>
+
+                  {availabilityByRide[ride.id] && (
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="rounded-lg bg-white p-3">
+                        <p className="text-xs text-gray-500">Total Seats</p>
+                        <p className="text-lg font-bold">
+                          {availabilityByRide[ride.id].totalSeats}
+                        </p>
+                      </div>
+
+                      <div className="rounded-lg bg-white p-3">
+                        <p className="text-xs text-gray-500">Occupied</p>
+                        <p className="text-lg font-bold">
+                          {availabilityByRide[ride.id].occupiedSeats}
+                        </p>
+                      </div>
+
+                      <div className="rounded-lg bg-white p-3">
+                        <p className="text-xs text-gray-500">Available</p>
+                        <p className="text-lg font-bold">
+                          {availabilityByRide[ride.id].availableSeats}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {requestMessages[ride.id] && (
+                    <p className="text-sm text-indigo-700">
+                      {requestMessages[ride.id]}
+                    </p>
+                  )}
+
+                  {requestsByRide[ride.id].length === 0 ? (
+                    <p className="text-sm text-gray-500">
+                      No booking requests yet.
+                    </p>
+                  ) : (
+                    requestsByRide[ride.id].map((request) => (
+                      <div
+                        key={request.id}
+                        className="rounded-lg border border-gray-200 bg-white p-4"
+                      >
+                        <div className="flex flex-wrap justify-between gap-2">
+                          <p className="font-medium text-gray-900">
+                            {request.studentName.trim()}
+                          </p>
+
+                          <span className="text-sm capitalize text-gray-500">
+                            {request.status}
+                          </span>
+                        </div>
+
+                        <p className="mt-1 text-sm text-gray-600">
+                          {request.seatsRequested} seat(s) requested
+                        </p>
+
+                        {request.status === "pending" && (
+                          <div className="mt-3 grid grid-cols-2 gap-3">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateRequest(
+                                  ride.id,
+                                  request.id,
+                                  "approved",
+                                )
+                              }
+                              className="rounded-lg bg-green-600 px-3 py-2 text-sm font-medium text-white hover:bg-green-700"
+                            >
+                              Approve
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateRequest(
+                                  ride.id,
+                                  request.id,
+                                  "declined",
+                                )
+                              }
+                              className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700"
+                            >
+                              Decline
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
                 </div>
               )}
               {editingRideId === ride.id && (
@@ -505,5 +759,6 @@ export default function MyRidesPage() {
         ))}
       </div>
     </main>
+    </>
   );
 }
