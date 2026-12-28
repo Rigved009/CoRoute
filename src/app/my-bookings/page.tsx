@@ -24,6 +24,22 @@ type Booking = {
   hostName: string;
 };
 
+type Participant = {
+  id: string;
+  name: string;
+  email: string;
+  seatsRequested: number;
+};
+
+type ParticipantDetails = {
+  host: {
+    id: string;
+    name: string;
+    email: string;
+  } | null;
+  participants: Participant[];
+};
+
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,6 +50,18 @@ export default function MyBookingsPage() {
   );
 
   const [actionMessage, setActionMessage] = useState("");
+
+  const [participantsByRide, setParticipantsByRide] = useState<
+    Record<string, ParticipantDetails>
+  >({});
+
+  const [loadingParticipantsFor, setLoadingParticipantsFor] = useState<
+    string | null
+  >(null);
+
+  const [expandedParticipants, setExpandedParticipants] = useState<
+    Record<string, boolean>
+  >({});
 
   useEffect(() => {
     async function fetchBookings() {
@@ -97,6 +125,34 @@ export default function MyBookingsPage() {
       );
     } finally {
       setCancellingRequestId(null);
+    }
+  }
+
+  async function handleLoadParticipants(rideId: string) {
+    setLoadingParticipantsFor(rideId);
+    setActionMessage("");
+
+    try {
+      const response = await fetch(`/api/rides/${rideId}/participants`);
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to load participant details.");
+      }
+
+      setParticipantsByRide((current) => ({
+        ...current,
+        [rideId]: data,
+      }));
+    } catch (error) {
+      setActionMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to load participant details.",
+      );
+    } finally {
+      setLoadingParticipantsFor(null);
     }
   }
 
@@ -231,6 +287,101 @@ export default function MyBookingsPage() {
                   <p className="mt-5 rounded-lg bg-green-50 p-3 text-sm text-green-800">
                     Your booking has been approved!
                   </p>
+                )}
+
+                {booking.bookingStatus === "approved" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const isExpanded = expandedParticipants[booking.rideId];
+
+                      setExpandedParticipants((current) => ({
+                        ...current,
+                        [booking.rideId]: !isExpanded,
+                      }));
+
+                      if (!isExpanded && !participantsByRide[booking.rideId]) {
+                        handleLoadParticipants(booking.rideId);
+                      }
+                    }}
+                    className="mt-4 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+                  >
+                    {expandedParticipants[booking.rideId]
+                      ? "Hide Contact Details"
+                      : "View Contact Details"}
+                  </button>
+                )}
+
+                {expandedParticipants[booking.rideId] && (
+                  <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                    <h3 className="text-base font-semibold text-gray-900">
+                      Ride Participants
+                    </h3>
+
+                    {loadingParticipantsFor === booking.rideId ? (
+                      <p className="mt-3 text-sm text-gray-500">
+                        Loading contact details...
+                      </p>
+                    ) : participantsByRide[booking.rideId] ? (
+                      <div className="mt-4 space-y-4">
+                        {/* Host details */}
+                        {participantsByRide[booking.rideId].host && (
+                          <div>
+                            <p className="text-sm font-semibold text-gray-800">
+                              Ride Host
+                            </p>
+                            <p className="mt-1 text-sm text-gray-700">
+                              {participantsByRide[booking.rideId]?.host?.name}
+                            </p>
+                            <a
+                              href={`mailto:${participantsByRide[booking.rideId]?.host?.email}`}
+                              className="text-sm text-blue-600 hover:underline"
+                            >
+                              {participantsByRide[booking.rideId]?.host?.email}
+                            </a>
+                          </div>
+                        )}
+
+                        {/* Approved participants */}
+                        <div>
+                          <p className="text-sm font-semibold text-gray-800">
+                            Approved Participants
+                          </p>
+
+                          {participantsByRide[booking.rideId].participants
+                            .length === 0 ? (
+                            <p className="mt-1 text-sm text-gray-500">
+                              No other approved participants yet.
+                            </p>
+                          ) : (
+                            <div className="mt-2 space-y-3">
+                              {participantsByRide[
+                                booking.rideId
+                              ].participants.map((participant) => (
+                                <div
+                                  key={participant.id}
+                                  className="rounded-lg bg-white p-3"
+                                >
+                                  <p className="text-sm font-medium text-gray-800">
+                                    {participant.name}
+                                  </p>
+                                  <p className="text-xs text-gray-500">
+                                    {participant.seatsRequested} seat(s)
+                                  </p>
+                                  <a
+                                    href={`mailto:${participant.email}`}
+                                    className="text-sm text-blue-600 hover:underline"
+                                  >
+                                    {participant.email}
+                                  </a>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
                 )}
 
                 {booking.bookingStatus === "declined" && (

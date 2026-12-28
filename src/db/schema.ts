@@ -249,3 +249,28 @@ export const accountRelations = relations(account, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+// Messages exchanged within a ride group chat
+export const chatMessages = pgTable(
+  "chat_messages",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    rideId: uuid("ride_id")
+      .notNull()
+      .references(() => rides.id, { onDelete: "cascade" }),
+
+    senderId: uuid("sender_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+
+    message: text("message").notNull(),
+
+    createdAt: timestamp("created_at")
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("chat_messages_rideId_idx").on(table.rideId),
+  ],
+);
