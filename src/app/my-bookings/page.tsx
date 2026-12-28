@@ -255,10 +255,15 @@ export default function MyBookingsPage() {
 
                   <div>
                     <p className="text-xs text-gray-500">
-                      Estimated Total Fare
+                      Your Estimated Contribution
                     </p>
-                    <p className="mt-1 font-medium text-gray-800">
-                      ₹{booking.totalFare}
+
+                    <p className="mt-1 font-semibold text-green-700">
+                      ₹{booking.totalFare * booking.seatsRequested}
+                    </p>
+
+                    <p className="mt-1 text-xs text-gray-500">
+                      ₹{booking.totalFare} × {booking.seatsRequested} seat(s)
                     </p>
                   </div>
 

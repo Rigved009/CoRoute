@@ -512,7 +512,7 @@ export default function MyRidesPage() {
                 </div>
 
                 <div className="border-t border-gray-100 pt-4">
-                  <p className="text-xs text-gray-500">ESTIMATED TOTAL FARE</p>
+                  <p className="text-xs text-gray-500">Fare per seat: </p>
                   <p className="mt-1 text-xl font-bold text-gray-900">
                     ₹{ride.totalFare}
                   </p>
@@ -630,6 +630,11 @@ export default function MyRidesPage() {
 
                           <p className="mt-1 text-sm text-gray-600">
                             {request.seatsRequested} seat(s) requested
+                          </p>
+
+                          <p className="mt-1 text-sm font-medium text-green-700">
+                            Estimated contribution: ₹
+                            {ride.totalFare * request.seatsRequested}
                           </p>
 
                           {request.status === "pending" && (

@@ -113,7 +113,7 @@ export default function RideCard({ ride }: { ride: Ride }) {
 
       <div className="ride-card-bottom">
         <strong>
-          Total fare: <i>₹{ride.fare}</i>
+          Fare per seat: <i>₹{ride.fare}</i>
         </strong>
         <button
           type="button"
@@ -147,6 +147,10 @@ export default function RideCard({ ride }: { ride: Ride }) {
             ))}
           </select>
 
+          <p className="mt-2 text-sm font-medium text-green-700">
+            Your estimated contribution: ₹{ride.fare * seatsRequested}
+          </p>
+
           <button
             type="button"
             disabled={bookingLoading}
@@ -157,7 +161,7 @@ export default function RideCard({ ride }: { ride: Ride }) {
         </div>
       )}
 
-      {bookingMessage && (<p role="status">{bookingMessage}</p>)}
+      {bookingMessage && <p role="status">{bookingMessage}</p>}
     </div>
   );
 }
