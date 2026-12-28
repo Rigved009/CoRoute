@@ -689,6 +689,16 @@ export default function MyRidesPage() {
                                 : "View Participant Contacts"}
                             </button>
                           )}
+
+                          {request.status === "approved" && (
+                            <Link
+                              href={`/rides/${ride.id}/chat`}
+                              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
+                            >
+                              💬 Open Ride Chat
+                            </Link>
+                          )}
+
                           {expandedParticipants[ride.id] && (
                             <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50/50 p-3">
                               <h4 className="text-sm font-semibold text-gray-900">

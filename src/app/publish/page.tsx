@@ -112,7 +112,6 @@ export default function PublishPage() {
         longitude: 0,
         label: "",
       });
-
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Something went wrong.",
@@ -167,7 +166,10 @@ export default function PublishPage() {
                 map.
               </p>
 
-              <PickupMap locationType="destination" onLocationSelect={handleDestinationSelect} />
+              <PickupMap
+                locationType="destination"
+                onLocationSelect={handleDestinationSelect}
+              />
 
               {destination.label && (
                 <div className="mt-3 rounded-lg bg-gray-100 p-3 text-sm">
@@ -228,15 +230,18 @@ export default function PublishPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="fare">Total Estimated Fare (₹)</label>
+                <label htmlFor="fare">Estimated Fare Per Seat (₹)</label>
                 <input
                   id="fare"
                   name="fare"
                   type="number"
                   min="1"
-                  placeholder="e.g. 600"
+                  placeholder="e.g. 400"
                   required
                 />
+                <p className="mt-1 text-xs text-gray-500">
+                  Enter the amount each passenger must pay for one seat.
+                </p>
               </div>
             </div>
           </div>

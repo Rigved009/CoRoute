@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
+import Link from "next/link";
 
 type Booking = {
   requestId: string;
@@ -287,6 +288,16 @@ export default function MyBookingsPage() {
                   <p className="mt-5 rounded-lg bg-green-50 p-3 text-sm text-green-800">
                     Your booking has been approved!
                   </p>
+                )}
+
+                {booking.bookingStatus === "approved" && (
+                  <Link
+                    href={`/rides/${booking.rideId}/chat`}
+                    className="mt-4 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+                  >
+                    <span>💬</span>
+                    Open Ride Chat
+                  </Link>
                 )}
 
                 {booking.bookingStatus === "approved" && (
